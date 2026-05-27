@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន - សាលាសហគមន៍ច្បារច្រុះ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&family=Moul&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Kantumruy Pro', sans-serif; }
+        .khmer-moul { font-family: 'Moul', serif; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-area { display: block !important; width: 100%; }
+            .page-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-emerald-800 text-white shadow-md no-print border-b-4 border-yellow-500">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div class="bg-white text-emerald-800 p-2.5 rounded-full shadow-inner border-2 border-yellow-400">
+                    <i class="fa-solid fa-school text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="khmer-moul text-lg sm:text-xl tracking-wider text-yellow-300">សាលាសហគមន៍ច្បារច្រុះ</h1>
+                    <p class="text-xs sm:text-sm text-emerald-100 font-light mt-1">
+                        ឆ្នាំសិក្សា៖ <span id="header-school-year" class="font-bold text-white">២០២៥ - ២០២៦</span> | 
+                        គ្រូបន្ទុកថ្នាក់៖ <span id="header-teacher-name" class="font-bold text-white">មិនទាន់កំណត់</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="bg-emerald-900/80 px-3 py-1.5 rounded-xl border border-emerald-700 text-sm">
+                    <label for="global-class-select" class="text-emerald-300 block text-[10px] uppercase font-bold">ថ្នាក់កំពុងគ្រប់គ្រង</label>
+                    <select id="global-class-select" onchange="changeActiveClass(this.value)" class="bg-transparent text-white font-bold focus:outline-none cursor-pointer"></select>
+                </div>
+                <button onclick="openAddClassModal()" class="bg-yellow-500 hover:bg-yellow-600 text-slate-950 px-3 py-3 rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1">
+                    <i class="fa-solid fa-folder-plus text-sm"></i> បង្កើតថ្នាក់ថ្មី
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 py-6 flex flex-col lg:flex-row gap-6 no-print">
+        
+        <!-- Sidebar Menu -->
+        <aside class="w-full lg:w-64 shrink-0">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sticky top-6">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4 px-2">មាតិកាគ្រប់គ្រង</h3>
+                <nav class="space-y-1">
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all bg-emerald-50 text-emerald-800">
+                        <i class="fa-solid fa-chart-line text-lg w-6 text-center"></i> <span>ផ្ទាំងព័ត៌មានរួម</span>
+                    </button>
+                    <button onclick="switchTab('students')" id="btn-students" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-user-graduate text-lg w-6 text-center"></i> <span>បញ្ជីឈ្មោះសិស្ស</span>
+                    </button>
+                    <button onclick="switchTab('attendance')" id="btn-attendance" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-calendar-check text-lg w-6 text-center"></i> <span>វត្តមានប្រចាំថ្ងៃ</span>
+                    </button>
+                    <button onclick="switchTab('grades')" id="btn-grades" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-book-open text-lg w-6 text-center"></i> <span>ពិន្ទុប្រចាំខែ</span>
+                    </button>
+                    <button onclick="switchTab('semester_grades')" id="btn-semester_grades" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-graduation-cap text-lg w-6 text-center"></i> <span>ពិន្ទុប្រឡងឆមាស</span>
+                    </button>
+                    <button onclick="switchTab('exam_builder')" id="btn-exam_builder" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-file-signature text-lg w-6 text-center"></i> <span>បង្កើតវិញ្ញាសាប្រឡង</span>
+                    </button>
+                    <button onclick="switchTab('reports')" id="btn-reports" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-chart-pie text-lg w-6 text-center"></i> <span>របាយការណ៍ និងលទ្ធផល</span>
+                    </button>
+                    <button onclick="switchTab('committee')" id="btn-committee" class="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-users-gear text-lg w-6 text-center"></i> <span>រចនាសម្ព័ន្ធថ្នាក់</span>
+                    </button>
+                </nav>
+                
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-3">
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3.5 text-xs text-emerald-800 space-y-2">
+                        <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i> នាំចូលឯកសារ Excel</p>
+                        <input type="file" id="excel-file-input" accept=".xlsb, .xlsx, .xls" class="hidden" onchange="importExcelData(event)">
+                        <button onclick="document.getElementById('excel-file-input').click()" class="w-full mt-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all text-[11px] shadow-sm">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> ជ្រើសរើសឯកសារ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Panel -->
+        <section class="flex-grow min-w-0">
+            
+            <!-- TAB 1: DASHBOARD -->
+            <div id="tab-dashboard" class="tab-content space-y-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                        <div class="p-3 rounded-xl bg-emerald-50 text-emerald-600 hidden sm:block"><i class="fa-solid fa-users text-2xl"></i></div>
+                        <div><span class="text-xs text-slate-400 font-medium block">សិស្សសរុប</span><span id="stat-total-students" class="text-2xl font-bold text-slate-800">0</span></div>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                        <div class="p-3 rounded-xl bg-pink-50 text-pink-600 hidden sm:block"><i class="fa-solid fa-venus text-2xl"></i></div>
+                        <div><span class="text-xs text-slate-400 font-medium block">សិស្សស្រី</span><span id="stat-female-students" class="text-2xl font-bold text-pink-600">0</span></div>
+                    </div>
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                        <div class="p-3 rounded-xl bg-blue-50 text-blue-600 hidden sm:block"><i class="fa-solid fa-mars text-2xl"></i></div>
+                        <div><span class="text-xs text-slate-400 font-medium block">សិស្សប្រុស</span><span id="stat-male-students" class="text-2xl font-bold text-blue-600">0</span></div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 text-base">ស្ថានភាពវត្តមានថ្ងៃនេះ</h3>
+                            <span id="dashboard-date" class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full font-medium">-- / -- / ----</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl">
+                                <span class="text-emerald-700 font-bold text-2xl block" id="dash-present">0</span>
+                                <span class="text-xs text-emerald-800 font-medium">វត្តមាន</span>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl">
+                                <span class="text-amber-700 font-bold text-2xl block" id="dash-permission">0</span>
+                                <span class="text-xs text-amber-800 font-medium">ច្បាប់</span>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-100 p-4 rounded-xl">
+                                <span class="text-rose-700 font-bold text-2xl block" id="dash-absent">0</span>
+                                <span class="text-xs text-rose-800 font-medium">អត់ច្បាប់</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-800 text-base mb-4">គណៈកម្មការថ្នាក់</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                                <span class="text-slate-500"><i class="fa-solid fa-crown text-yellow-500 mr-2"></i>ប្រធានថ្នាក់៖</span>
+                                <span class="font-semibold text-slate-800" id="dash-monitor">មិនទាន់កំណត់</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                                <span class="text-slate-500"><i class="fa-solid fa-user-shield text-blue-500 mr-2"></i>អនុប្រធាន៖</span>
+                                <span class="font-semibold text-slate-800" id="dash-vice-monitor">មិនទាន់កំណត់</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-slate-500"><i class="fa-solid fa-chalkboard-user text-emerald-600 mr-2"></i>គ្រូបន្ទុកថ្នាក់៖</span>
+                                <span class="font-semibold text-slate-800" id="dash-teacher">មិនទាន់កំណត់</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: STUDENTS -->
+            <div id="tab-students" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="relative flex-grow max-w-md">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="search-student" oninput="renderStudentsTable()" placeholder="ស្វែងរកសិស្សតាមឈ្មោះ..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button onclick="openStudentModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 shadow-sm transition-all shrink-0">
+                        <i class="fa-solid fa-user-plus"></i> <span>បន្ថែមសិស្សថ្មី</span>
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600">
+                            <thead class="text-xs uppercase bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="px-4 py-3 text-center w-12">ល.រ</th>
+                                    <th class="px-4 py-3">ឈ្មោះខ្មែរ</th>
+                                    <th class="px-4 py-3 text-center">ភេទ</th>
+                                    <th class="px-4 py-3 text-center w-36">សកម្មភាព</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ATTENDANCE -->
+            <div id="tab-attendance" class="tab-content hidden space-y-6">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm font-semibold text-slate-700 shrink-0">កាលបរិច្ឆេទស្រង់វត្តមាន៖</label>
+                        <input type="date" id="attendance-date" onchange="loadAttendanceForDate()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button onclick="saveAttendance()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-floppy-disk"></i> រក្សាទុកវត្តមាន
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <table class="w-full text-sm text-left text-slate-600">
+                        <thead class="text-xs uppercase bg-slate-100 text-slate-700">
+                            <tr>
+                                <th class="px-4 py-3 text-center w-12">ល.រ</th>
+                                <th class="px-4 py-3">ឈ្មោះសិស្ស</th>
+                                <th class="px-4 py-3 text-center">ភេទ</th>
+                                <th class="px-4 py-3 text-center w-64">ស្ថានភាពវត្តមាន</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: MONTHLY GRADES -->
+            <div id="tab-grades" class="tab-content hidden space-y-6">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm font-semibold text-slate-700 shrink-0">ជ្រើសរើសខែ៖</label>
+                        <select id="grade-month" onchange="loadMonthlyGrades()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="វិច្ឆិកា">វិច្ឆិកា</option><option value="ធ្នូ">ធ្នូ</option><option value="មករា">មករា</option>
+                            <option value="កុម្ភៈ">កុម្ភៈ</option><option value="មីនា">មីនា</option><option value="មេសា">មេសា</option>
+                            <option value="ឧសភា">ឧសភា</option><option value="មិថុនា">មិថុនា</option><option value="កក្កដា">កក្កដា</option>
+                            <option value="សីហា">សីហា</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-emerald-50/50 border-b border-slate-100 flex items-center justify-between">
+                        <h4 class="font-bold text-emerald-800 text-sm"><i class="fa-solid fa-book-open mr-2"></i>បញ្ចូលពិន្ទុប្រចាំខែ</h4>
+                        <span class="text-xs text-slate-500 font-medium">* ពិន្ទុពេញ ១០ ក្នុងមួយមុខវិជ្ជា</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600 min-w-[800px]">
+                            <thead class="text-xs uppercase bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="px-3 py-3 text-center w-12">ល.រ</th>
+                                    <th class="px-3 py-3">ឈ្មោះសិស្ស</th>
+                                    <th class="px-3 py-3 text-center bg-teal-50/70">ភាសាខ្មែរ</th>
+                                    <th class="px-3 py-3 text-center bg-teal-50/70">គណិតវិទ្យា</th>
+                                    <th class="px-3 py-3 text-center bg-teal-50/70">វិទ្យាសាស្ត្រ</th>
+                                    <th class="px-3 py-3 text-center bg-teal-50/70">សិក្សាសង្គម</th>
+                                    <th class="px-3 py-3 text-center font-bold bg-slate-100">សរុប</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthly-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: SEMESTER GRADES -->
+            <div id="tab-semester_grades" class="tab-content hidden space-y-6">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm font-semibold text-slate-700 shrink-0">ជ្រើសរើសឆមាស៖</label>
+                        <select id="exam-semester" onchange="loadSemesterGrades()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="sem1">ប្រឡងឆមាសទី១</option>
+                            <option value="sem2">ប្រឡងឆមាសទី២</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-blue-50/50 border-b border-slate-100 flex items-center justify-between">
+                        <h4 class="font-bold text-blue-800 text-sm"><i class="fa-solid fa-graduation-cap mr-2"></i>បញ្ចូលពិន្ទុប្រឡងឆមាស</h4>
+                        <span class="text-xs text-slate-500 font-medium">* ពិន្ទុពេញ ១០ ក្នុងមួយមុខវិជ្ជា</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600 min-w-[800px]">
+                            <thead class="text-xs uppercase bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="px-3 py-3 text-center w-12">ល.រ</th>
+                                    <th class="px-3 py-3">ឈ្មោះសិស្ស</th>
+                                    <th class="px-3 py-3 text-center bg-blue-50/70">ភាសាខ្មែរ</th>
+                                    <th class="px-3 py-3 text-center bg-blue-50/70">គណិតវិទ្យា</th>
+                                    <th class="px-3 py-3 text-center bg-blue-50/70">វិទ្យាសាស្ត្រ</th>
+                                    <th class="px-3 py-3 text-center bg-blue-50/70">សិក្សាសង្គម</th>
+                                    <th class="px-3 py-3 text-center font-bold bg-slate-100">សរុប</th>
+                                </tr>
+                            </thead>
+                            <tbody id="semester-grades-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: EXAM BUILDER (បង្កើតវិញ្ញាសា) -->
+            <div id="tab-exam_builder" class="tab-content hidden space-y-6">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-semibold text-slate-700">ប្រភេទ៖</label>
+                            <select id="builder-type" onchange="updateBuilderPeriod()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="monthly">ប្រឡងប្រចាំខែ</option>
+                                <option value="semester">ប្រឡងឆមាស</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-semibold text-slate-700">ពេល៖</label>
+                            <select id="builder-period" onchange="loadExamQuestions()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-semibold text-slate-700">មុខវិជ្ជា៖</label>
+                            <select id="builder-subject" onchange="loadExamQuestions()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="ភាសាខ្មែរ">ភាសាខ្មែរ</option>
+                                <option value="គណិតវិទ្យា">គណិតវិទ្យា</option>
+                                <option value="វិទ្យាសាស្ត្រ">វិទ្យាសាស្ត្រ</option>
+                                <option value="សិក្សាសង្គម">សិក្សាសង្គម</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="openQuestionModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> បន្ថែមសំណួរ
+                        </button>
+                        <button onclick="printExamPaper()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> ព្រីនវិញ្ញាសា
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                        <h4 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-list-ol mr-2"></i>បញ្ជីសំណួរក្នុងវិញ្ញាសា</h4>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full" id="total-exam-score">ពិន្ទុសរុប៖ 0</span>
+                    </div>
+                    <div class="p-6 space-y-4" id="question-list-container">
+                        <!-- Questions will be rendered here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 7: REPORTS & RESULTS (របាយការណ៍ និងលទ្ធផល) -->
+            <div id="tab-reports" class="tab-content hidden space-y-6">
+                
+                <!-- Controls -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm font-semibold text-slate-700 shrink-0">ជ្រើសរើសរបាយការណ៍៖</label>
+                        <select id="report-period" onchange="loadReports()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
+                            <optgroup label="របាយការណ៍ប្រចាំខែ">
+                                <option value="month_វិច្ឆិកា">ខែ វិច្ឆិកា</option><option value="month_ធ្នូ">ខែ ធ្នូ</option>
+                                <option value="month_មករា">ខែ មករា</option><option value="month_កុម្ភៈ">ខែ កុម្ភៈ</option>
+                                <option value="month_មីនា">ខែ មីនា</option><option value="month_មេសា">ខែ មេសា</option>
+                                <option value="month_ឧសភា">ខែ ឧសភា</option><option value="month_មិថុនា">ខែ មិថុនា</option>
+                                <option value="month_កក្កដា">ខែ កក្កដា</option><option value="month_សីហា">ខែ សីហា</option>
+                            </optgroup>
+                            <optgroup label="របាយការណ៍ឆមាស និងប្រចាំឆ្នាំ">
+                                <option value="sem1">ឆមាសទី១</option>
+                                <option value="sem2">ឆមាសទី២</option>
+                                <option value="annual">ប្រចាំឆ្នាំ</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="calculateFinalResults()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-calculator"></i> គណនាលទ្ធផល
+                        </button>
+                        <button onclick="printClassReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-print"></i> ព្រីនរបាយការណ៍
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Pass/Fail Stats -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-800 text-sm mb-4 border-b border-slate-100 pb-2" id="report-stat-title">ស្ថិតិសិស្សជាប់/ធ្លាក់</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600">សិស្សជាប់ (មធ្យមភាគ >= ៥.០)៖</span>
+                                <span class="font-bold text-emerald-600 text-lg" id="report-passed">0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600">សិស្សធ្លាក់ (មធ្យមភាគ < ៥.០)៖</span>
+                                <span class="font-bold text-rose-600 text-lg" id="report-failed">0</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+                                <span class="text-slate-600 font-medium">អត្រាភាគរយសិស្សជាប់៖</span>
+                                <span class="font-bold text-blue-600 text-lg" id="report-rate">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grade Distribution -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-800 text-sm mb-4 border-b border-slate-100 pb-2">ការបែងចែកនិទ្ទេស</h4>
+                        <div class="grid grid-cols-5 gap-2 text-center">
+                            <div class="bg-emerald-50 border border-emerald-100 p-2 rounded-lg">
+                                <span class="text-[10px] text-emerald-800 font-bold block">A</span>
+                                <span class="text-lg font-extrabold text-emerald-600" id="dist-a">0</span>
+                            </div>
+                            <div class="bg-teal-50 border border-teal-100 p-2 rounded-lg">
+                                <span class="text-[10px] text-teal-800 font-bold block">B</span>
+                                <span class="text-lg font-extrabold text-teal-600" id="dist-b">0</span>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-100 p-2 rounded-lg">
+                                <span class="text-[10px] text-blue-800 font-bold block">C</span>
+                                <span class="text-lg font-extrabold text-blue-600" id="dist-c">0</span>
+                            </div>
+                            <div class="bg-yellow-50 border border-yellow-100 p-2 rounded-lg">
+                                <span class="text-[10px] text-yellow-800 font-bold block">D</span>
+                                <span class="text-lg font-extrabold text-yellow-600" id="dist-d">0</span>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-100 p-2 rounded-lg">
+                                <span class="text-[10px] text-rose-800 font-bold block">F</span>
+                                <span class="text-lg font-extrabold text-rose-600" id="dist-f">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-100">
+                        <h4 class="font-bold text-slate-800 text-sm">បញ្ជីលទ្ធផលលម្អិត</h4>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600 min-w-[950px]">
+                            <thead class="text-xs uppercase bg-slate-100 text-slate-700" id="reports-table-head">
+                                <!-- Populated by JS -->
+                            </thead>
+                            <tbody id="reports-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 8: CLASS COMMITTEE & SETTINGS -->
+            <div id="tab-committee" class="tab-content hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-800 text-lg">រចនាសម្ព័ន្ធ និងព័ត៌មានទូទៅថ្នាក់រៀន</h3>
+                        <button onclick="deleteActiveClass()" class="text-rose-600 hover:text-rose-800 text-xs font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 transition-all">
+                            <i class="fa-solid fa-trash-can"></i> លុបថ្នាក់រៀននេះចោល
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <h4 class="font-semibold text-slate-700 text-sm"><i class="fa-solid fa-chalkboard text-emerald-600 mr-2"></i>ព័ត៌មានទូទៅ</h4>
+                            <div class="space-y-3">
+                                <div><label class="block text-xs text-slate-400 mb-1">ឈ្មោះគ្រូបន្ទុកថ្នាក់</label><input type="text" id="setup-teacher-name" class="w-full px-3 py-2 text-sm border rounded-xl"></div>
+                                <div><label class="block text-xs text-slate-400 mb-1">ឆ្នាំសិក្សា</label><input type="text" id="setup-school-year" class="w-full px-3 py-2 text-sm border rounded-xl"></div>
+                                <div><label class="block text-xs text-slate-400 mb-1">កម្រិតថ្នាក់</label><input type="text" id="setup-class-grade" class="w-full px-3 py-2 text-sm border rounded-xl"></div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <h4 class="font-semibold text-slate-700 text-sm"><i class="fa-solid fa-users-gear text-emerald-600 mr-2"></i>គណៈកម្មការសិស្ស</h4>
+                            <div class="space-y-3">
+                                <div><label class="block text-xs text-slate-400 mb-1">ប្រធានថ្នាក់</label><select id="setup-monitor" class="w-full px-3 py-2 text-sm border rounded-xl"></select></div>
+                                <div><label class="block text-xs text-slate-400 mb-1">អនុប្រធានថ្នាក់</label><select id="setup-vice-monitor" class="w-full px-3 py-2 text-sm border rounded-xl"></select></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-100 pt-4 flex justify-end">
+                        <button onclick="saveClassSetup()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">រក្សាទុកការកំណត់</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- MODAL: ADD QUESTION -->
+    <div id="question-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-100">
+            <div class="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">បន្ថែមសំណួរថ្មី</h3>
+                <button onclick="closeQuestionModal()" class="text-white/80 hover:text-white text-xl">&times;</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <input type="hidden" id="q-index">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">ប្រភេទសំណួរ</label>
+                    <select id="q-type" onchange="toggleQuestionType()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="mcq">សំណួរជ្រើសរើស (ក, ខ, គ, ឃ)</option>
+                        <option value="essay">សំណួរសរសេរ / ចម្លើយខ្លី</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">ខ្លឹមសារសំណួរ <span class="text-rose-500">*</span></label>
+                    <textarea id="q-text" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="វាយបញ្ចូលសំណួរនៅទីនេះ..."></textarea>
+                </div>
+                
+                <div id="mcq-options" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">ជម្រើសចម្លើយ</label>
+                    <div class="flex items-center gap-2"><span class="font-bold text-sm w-6">ក.</span><input type="text" id="q-opt-a" class="w-full px-3 py-1.5 text-sm border rounded-lg"></div>
+                    <div class="flex items-center gap-2"><span class="font-bold text-sm w-6">ខ.</span><input type="text" id="q-opt-b" class="w-full px-3 py-1.5 text-sm border rounded-lg"></div>
+                    <div class="flex items-center gap-2"><span class="font-bold text-sm w-6">គ.</span><input type="text" id="q-opt-c" class="w-full px-3 py-1.5 text-sm border rounded-lg"></div>
+                    <div class="flex items-center gap-2"><span class="font-bold text-sm w-6">ឃ.</span><input type="text" id="q-opt-d" class="w-full px-3 py-1.5 text-sm border rounded-lg"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">ពិន្ទុសម្រាប់សំណួរនេះ</label>
+                    <input type="number" id="q-score" value="1" min="0.5" step="0.5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex justify-end gap-3 border-t border-slate-100">
+                <button onclick="closeQuestionModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">បោះបង់</button>
+                <button onclick="saveQuestion()" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm">រក្សាទុកសំណួរ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT SECTION: EXAM PAPER -->
+    <section id="print-exam-section" class="hidden print-area max-w-4xl mx-auto bg-white p-8">
+        <div class="text-center space-y-1 mb-6">
+            <h2 class="khmer-moul text-xl tracking-widest text-slate-800">ព្រះរាជាណាចក្រកម្ពុជា</h2>
+            <h3 class="khmer-moul text-base tracking-wider text-slate-800">ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+            <div class="flex justify-center my-2"><span class="border-b-2 border-dashed border-slate-500 w-32"></span></div>
+        </div>
+        
+        <div class="flex justify-between items-end mb-6 text-sm font-bold">
+            <div class="space-y-2">
+                <p>សាលា៖ <span id="print-exam-school">សាលាសហគមន៍ច្បារច្រុះ</span></p>
+                <p>ឈ្មោះសិស្ស៖ ....................................................</p>
+                <p>ភេទ៖ ............ ថ្នាក់៖ <span id="print-exam-grade"></span></p>
+            </div>
+            <div class="text-right space-y-2">
+                <p id="print-exam-title" class="text-lg khmer-moul">វិញ្ញាសាប្រឡង</p>
+                <p>មុខវិជ្ជា៖ <span id="print-exam-subject" class="text-base"></span></p>
+                <p>រយៈពេល៖ ៦០ នាទី</p>
+            </div>
+        </div>
+
+        <div class="border-t-2 border-b-2 border-slate-800 py-2 mb-6 flex justify-between font-bold">
+            <span>ពិន្ទុទទួលបាន៖ .................... / ១០</span>
+            <span>ហត្ថលេខាគ្រូ៖ ..............................</span>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="print-exam-questions" class="space-y-6 text-sm leading-loose">
+            <!-- Populated by JS -->
+        </div>
+
+        <div class="flex justify-center pt-8 no-print mt-12">
+            <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-xl font-semibold shadow-md mr-3 flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> បោះពុម្ពវិញ្ញាសា
+            </button>
+            <button onclick="closeExamPrintView()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-2 rounded-xl font-semibold">
+                ត្រឡប់ក្រោយ
+            </button>
+        </div>
+    </section>
+
+    <!-- PRINT SECTION: MONTHLY REPORT CARD -->
+    <section id="print-section" class="hidden print-area max-w-3xl mx-auto p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-6">
+        <div class="text-center space-y-2">
+            <h2 class="khmer-moul text-xl tracking-widest text-slate-800">ព្រះរាជាណាចក្រកម្ពុជា</h2>
+            <h3 class="khmer-moul text-base tracking-wider text-slate-800">ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+            <div class="flex justify-center my-2"><span class="border-b-2 border-dashed border-slate-500 w-32"></span></div>
+            <p class="font-bold text-lg mt-4 text-emerald-800" id="print-month-title">ព្រឹត្តិបត្រពិន្ទុប្រចាំខែ</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div class="space-y-2">
+                <p><strong>សាលារៀន៖</strong> សាលាសហគមន៍ច្បារច្រុះ</p>
+                <p><strong>ថ្នាក់៖</strong> <span id="print-class-grade-report"></span></p>
+                <p><strong>គ្រូបន្ទុកថ្នាក់៖</strong> <span id="print-teacher-name"></span></p>
+            </div>
+            <div class="space-y-2">
+                <p><strong>ឈ្មោះសិស្ស៖</strong> <span id="print-student-khmer" class="font-bold"></span></p>
+                <p><strong>ភេទ៖</strong> <span id="print-student-gender"></span></p>
+                <p><strong>ចំណាត់ថ្នាក់៖</strong> លេខ <span id="print-student-rank" class="font-bold text-emerald-700"></span></p>
+            </div>
+        </div>
+
+        <div>
+            <table class="w-full text-sm border-collapse border border-slate-300">
+                <thead>
+                    <tr class="bg-slate-100 text-slate-800">
+                        <th class="border border-slate-300 px-3 py-2 text-left">មុខវិជ្ជាគោល</th>
+                        <th class="border border-slate-300 px-3 py-2 text-center">ពិន្ទុទទួលបាន (១០)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="border border-slate-300 px-3 py-2 font-medium">ភាសាខ្មែរ</td>
+                        <td class="border border-slate-300 px-3 py-2 text-center font-bold" id="print-score-khmer">-</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-300 px-3 py-2 font-medium">គណិតវិទ្យា</td>
+                        <td class="border border-slate-300 px-3 py-2 text-center font-bold" id="print-score-math">-</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-300 px-3 py-2 font-medium">វិទ្យាសាស្ត្រ</td>
+                        <td class="border border-slate-300 px-3 py-2 text-center font-bold" id="print-score-science">-</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-300 px-3 py-2 font-medium">សិក្សាសង្គម</td>
+                        <td class="border border-slate-300 px-3 py-2 text-center font-bold" id="print-score-social">-</td>
+                    </tr>
+                    <tr class="bg-slate-50 font-bold">
+                        <td class="border border-slate-300 px-3 py-2 text-right">ពិន្ទុសរុប (៤០)</td>
+                        <td class="border border-slate-300 px-3 py-2 text-center text-emerald-700" id="print-total-score">-</td>
+                    </tr>
+                    <tr class="bg-slate-50 font-bold">
+                        <td class="border border-slate-300 px-3 py-2 text-right">មធ្យមភាគ (១០)</td>
+                        <td class="border border-slate-300 px-3 py-2 text-center text-emerald-700" id="print-average-score">-</td>
+                    </tr>
+                    <tr class="bg-slate-50 font-bold">
+                        <td class="border border-slate-300 px-3 py-2 text-right">និទ្ទេស</td>
+                        <td class="border border-slate-300 px-3 py-2 text-center text-emerald-700" id="print-grade-letter">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 text-center text-sm pt-8">
+            <div class="space-y-12">
+                <p>បានឃើញ និងឯកភាព<br><strong>នាយកសាលា</strong></p>
+                <div class="h-12"></div>
+                <p class="text-slate-400">........................................</p>
+            </div>
+            <div class="space-y-12">
+                <p>កាលបរិច្ឆេទ៖ ........................<br><strong>គ្រូបន្ទុកថ្នាក់</strong></p>
+                <div class="h-12"></div>
+                <p class="font-bold text-slate-800" id="print-footer-teacher"></p>
+            </div>
+        </div>
+
+        <div class="flex justify-center pt-8 no-print">
+            <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-xl font-semibold shadow-md mr-3 flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> បោះពុម្ព
+            </button>
+            <button onclick="closePrintView()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-2 rounded-xl font-semibold">
+                ត្រឡប់ក្រោយ
+            </button>
+        </div>
+    </section>
+
+    <!-- PRINT SECTION: CLASS REPORT -->
+    <section id="print-class-section" class="hidden print-area max-w-5xl mx-auto p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-6">
+        <div class="text-center space-y-2">
+            <h2 class="khmer-moul text-xl tracking-widest text-slate-800">ព្រះរាជាណាចក្រកម្ពុជា</h2>
+            <h3 class="khmer-moul text-base tracking-wider text-slate-800">ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+            <div class="flex justify-center my-2"><span class="border-b-2 border-dashed border-slate-500 w-32"></span></div>
+            <p class="font-bold text-lg mt-4 text-emerald-800" id="print-class-title">របាយការណ៍បូកសរុបលទ្ធផលសិក្សា</p>
+            <p class="text-sm text-slate-500" id="print-class-meta"></p>
+        </div>
+
+        <div>
+            <table class="w-full text-xs border-collapse border border-slate-300">
+                <thead id="print-class-table-head"></thead>
+                <tbody id="print-class-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="flex justify-center pt-8 no-print">
+            <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-xl font-semibold shadow-md mr-3 flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> បោះពុម្ព
+            </button>
+            <button onclick="closeClassPrintView()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-2 rounded-xl font-semibold">
+                ត្រឡប់ក្រោយ
+            </button>
+        </div>
+    </section>
+
+    <script>
+        // --- DATA STRUCTURE ---
+        let schoolData = {
+            activeClassId: "class_grade6",
+            classes: {
+                "class_grade6": {
+                    id: "class_grade6",
+                    classGrade: "ថ្នាក់ទី ៦",
+                    teacherName: "គ្រូ ស៊ុំ សំណាង",
+                    schoolYear: "២០២៥ - ២០២៦",
+                    monitor: "",
+                    viceMonitor: "",
+                    students: [],
+                    attendance: {}, 
+                    monthlyGrades: {}, // Monthly Scores
+                    semesterGrades: { sem1: {}, sem2: {} }, // Semester Exam Scores
+                    questionBank: {}, // { "monthly_វិច្ឆិកា_ភាសាខ្មែរ": [ {id, type, text, options, score} ] }
+                    results: { monthly: {}, sem1: {}, sem2: {}, annual: {} }
+                }
+            }
+        };
+
+        let classroomData = {}; 
+
+        // --- INIT & LOAD ---
+        function loadData() {
+            const savedData = localStorage.getItem("school_management_v10");
+            if (savedData) schoolData = JSON.parse(savedData);
+            else saveToLocalStorage();
+            
+            setActiveClassPointer();
+            renderClassSwitcher();
+            updateBuilderPeriod(); // Init Exam Builder dropdowns
+            loadReports(); // Init Reports Tab
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem("school_management_v10", JSON.stringify(schoolData));
+        }
+
+        function setActiveClassPointer() {
+            if (!schoolData.classes[schoolData.activeClassId]) {
+                schoolData.activeClassId = Object.keys(schoolData.classes)[0];
+            }
+            classroomData = schoolData.classes[schoolData.activeClassId];
+
+            if(!classroomData.monthlyGrades) classroomData.monthlyGrades = {};
+            if(!classroomData.semesterGrades) classroomData.semesterGrades = { sem1: {}, sem2: {} };
+            if(!classroomData.questionBank) classroomData.questionBank = {};
+            if(!classroomData.results) classroomData.results = { monthly: {}, sem1: {}, sem2: {}, annual: {} };
+
+            document.getElementById('header-teacher-name').textContent = classroomData.teacherName || "មិនទាន់កំណត់";
+            document.getElementById('header-school-year').textContent = classroomData.schoolYear || "២០២៥ - ២០២៦";
+        }
+
+        function renderClassSwitcher() {
+            const switcher = document.getElementById('global-class-select');
+            switcher.innerHTML = '';
+            Object.values(schoolData.classes).forEach(cls => {
+                const opt = document.createElement('option');
+                opt.value = cls.id;
+                opt.textContent = `${cls.classGrade} (${cls.teacherName})`;
+                if (cls.id === schoolData.activeClassId) opt.selected = true;
+                switcher.appendChild(opt);
+            });
+        }
+
+        function changeActiveClass(classId) {
+            schoolData.activeClassId = classId;
+            saveToLocalStorage();
+            setActiveClassPointer();
+            switchTab('dashboard');
+        }
+
+        // --- NAVIGATION ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('aside nav button').forEach(btn => {
+                btn.className = "w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all text-slate-600 hover:bg-slate-100";
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) activeBtn.className = "w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-all bg-emerald-50 text-emerald-800";
+
+            if (tabId === 'dashboard') updateDashboard();
+            else if (tabId === 'students') renderStudentsTable();
+            else if (tabId === 'attendance') { initAttendanceDate(); loadAttendanceForDate(); }
+            else if (tabId === 'grades') loadMonthlyGrades();
+            else if (tabId === 'semester_grades') loadSemesterGrades();
+            else if (tabId === 'exam_builder') loadExamQuestions();
+            else if (tabId === 'reports') loadReports();
+            else if (tabId === 'committee') loadCommitteeSetup();
+        }
+
+        // --- DASHBOARD ---
+        function updateDashboard() {
+            const total = classroomData.students.length;
+            const females = classroomData.students.filter(s => s.gender === 'ស្រី').length;
+            document.getElementById('stat-total-students').textContent = total;
+            document.getElementById('stat-female-students').textContent = females;
+            document.getElementById('stat-male-students').textContent = total - females;
+        }
+
+        // --- STUDENTS ---
+        function renderStudentsTable() {
+            const query = document.getElementById('search-student').value.toLowerCase();
+            const tbody = document.getElementById('student-table-body');
+            tbody.innerHTML = '';
+
+            classroomData.students.filter(s => s.nameKh.toLowerCase().includes(query)).forEach((s, i) => {
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="px-4 py-3 text-center">${i + 1}</td>
+                        <td class="px-4 py-3 font-semibold">${s.nameKh}</td>
+                        <td class="px-4 py-3 text-center">${s.gender}</td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="deleteStudent('${s.id}')" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openStudentModal() {
+            document.getElementById('input-name-kh').value = '';
+            document.getElementById('student-modal').classList.remove('hidden');
+        }
+        function closeStudentModal() { document.getElementById('student-modal').classList.add('hidden'); }
+        
+        function saveStudent() {
+            const name = document.getElementById('input-name-kh').value.trim();
+            const gender = document.getElementById('input-gender').value;
+            if (!name) return alert("សូមបញ្ចូលឈ្មោះ!");
+            
+            classroomData.students.push({
+                id: 'S' + Date.now(),
+                nameKh: name,
+                gender: gender
+            });
+            saveToLocalStorage();
+            closeStudentModal();
+            renderStudentsTable();
+        }
+
+        function deleteStudent(id) {
+            if(confirm("លុបសិស្សនេះ?")) {
+                classroomData.students = classroomData.students.filter(s => s.id !== id);
+                saveToLocalStorage();
+                renderStudentsTable();
+            }
+        }
+
+        // --- MONTHLY GRADES ---
+        function loadMonthlyGrades() {
+            const month = document.getElementById('grade-month').value;
+            const tbody = document.getElementById('monthly-table-body');
+            tbody.innerHTML = '';
+
+            if (!classroomData.monthlyGrades[month]) classroomData.monthlyGrades[month] = {};
+            const monthData = classroomData.monthlyGrades[month];
+
+            classroomData.students.forEach((s, i) => {
+                const g = monthData[s.id] || { khmer: '', math: '', science: '', social: '' };
+                const total = ((parseFloat(g.khmer)||0) + (parseFloat(g.math)||0) + (parseFloat(g.science)||0) + (parseFloat(g.social)||0)).toFixed(1);
+
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="px-3 py-3 text-center">${i + 1}</td>
+                        <td class="px-3 py-3 font-semibold">${s.nameKh}</td>
+                        <td class="px-3 py-3 text-center bg-teal-50/10"><input type="number" step="0.1" max="10" value="${g.khmer}" onchange="updateMonthly('${month}', '${s.id}', 'khmer', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center bg-teal-50/10"><input type="number" step="0.1" max="10" value="${g.math}" onchange="updateMonthly('${month}', '${s.id}', 'math', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center bg-teal-50/10"><input type="number" step="0.1" max="10" value="${g.science}" onchange="updateMonthly('${month}', '${s.id}', 'science', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center bg-teal-50/10"><input type="number" step="0.1" max="10" value="${g.social}" onchange="updateMonthly('${month}', '${s.id}', 'social', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center font-bold">${total}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateMonthly(month, studentId, subject, val) {
+            if (!classroomData.monthlyGrades[month][studentId]) classroomData.monthlyGrades[month][studentId] = {};
+            classroomData.monthlyGrades[month][studentId][subject] = val;
+            saveToLocalStorage();
+            loadMonthlyGrades();
+        }
+
+        // --- SEMESTER GRADES ---
+        function loadSemesterGrades() {
+            const sem = document.getElementById('exam-semester').value;
+            const tbody = document.getElementById('semester-grades-table-body');
+            tbody.innerHTML = '';
+
+            if (!classroomData.semesterGrades[sem]) classroomData.semesterGrades[sem] = {};
+            const examData = classroomData.semesterGrades[sem];
+
+            classroomData.students.forEach((s, i) => {
+                const g = examData[s.id] || { khmer: '', math: '', science: '', social: '' };
+                const total = ((parseFloat(g.khmer)||0) + (parseFloat(g.math)||0) + (parseFloat(g.science)||0) + (parseFloat(g.social)||0)).toFixed(1);
+
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="px-3 py-3 text-center">${i + 1}</td>
+                        <td class="px-3 py-3 font-semibold">${s.nameKh}</td>
+                        <td class="px-3 py-3 text-center bg-blue-50/10"><input type="number" step="0.1" max="10" value="${g.khmer}" onchange="updateSemesterGrade('${sem}', '${s.id}', 'khmer', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center bg-blue-50/10"><input type="number" step="0.1" max="10" value="${g.math}" onchange="updateSemesterGrade('${sem}', '${s.id}', 'math', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center bg-blue-50/10"><input type="number" step="0.1" max="10" value="${g.science}" onchange="updateSemesterGrade('${sem}', '${s.id}', 'science', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center bg-blue-50/10"><input type="number" step="0.1" max="10" value="${g.social}" onchange="updateSemesterGrade('${sem}', '${s.id}', 'social', this.value)" class="w-16 text-center border rounded py-1"></td>
+                        <td class="px-3 py-3 text-center font-bold">${total}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateSemesterGrade(sem, studentId, subject, val) {
+            if (!classroomData.semesterGrades[sem][studentId]) classroomData.semesterGrades[sem][studentId] = {};
+            classroomData.semesterGrades[sem][studentId][subject] = val;
+            saveToLocalStorage();
+            loadSemesterGrades();
+        }
+
+        // --- EXAM BUILDER (QUESTION BANK) ---
+        function updateBuilderPeriod() {
+            const type = document.getElementById('builder-type').value;
+            const periodSelect = document.getElementById('builder-period');
+            periodSelect.innerHTML = '';
+            
+            if (type === 'monthly') {
+                const months = ["វិច្ឆិកា", "ធ្នូ", "មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា"];
+                months.forEach(m => periodSelect.innerHTML += `<option value="${m}">${m}</option>`);
+            } else {
+                periodSelect.innerHTML += `<option value="sem1">ឆមាសទី១</option><option value="sem2">ឆមាសទី២</option>`;
+            }
+            loadExamQuestions();
+        }
+
+        function getExamKey() {
+            const type = document.getElementById('builder-type').value;
+            const period = document.getElementById('builder-period').value;
+            const subject = document.getElementById('builder-subject').value;
+            return `${type}_${period}_${subject}`;
+        }
+
+        function loadExamQuestions() {
+            const key = getExamKey();
+            const container = document.getElementById('question-list-container');
+            const questions = classroomData.questionBank[key] || [];
+            
+            container.innerHTML = '';
+            let totalScore = 0;
+
+            if (questions.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">មិនទាន់មានសំណួរនៅឡើយទេ។ សូមចុច "បន្ថែមសំណួរ"។</p>`;
+            } else {
+                questions.forEach((q, i) => {
+                    totalScore += parseFloat(q.score);
+                    let optionsHtml = '';
+                    if (q.type === 'mcq') {
+                        optionsHtml = `
+                            <div class="grid grid-cols-2 gap-2 mt-3 text-sm text-slate-600 ml-4">
+                                <div>ក. ${q.options[0]}</div>
+                                <div>ខ. ${q.options[1]}</div>
+                                <div>គ. ${q.options[2]}</div>
+                                <div>ឃ. ${q.options[3]}</div>
+                            </div>
+                        `;
+                    }
+
+                    container.innerHTML += `
+                        <div class="p-4 border border-slate-200 rounded-xl bg-white shadow-sm relative group">
+                            <div class="flex justify-between items-start mb-2">
+                                <h5 class="font-bold text-slate-800 text-sm">សំណួរទី ${i + 1}៖ <span class="font-normal">${q.text}</span></h5>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded shrink-0">${q.score} ពិន្ទុ</span>
+                            </div>
+                            ${optionsHtml}
+                            <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                                <button onclick="deleteQuestion('${q.id}')" class="text-rose-500 hover:text-rose-700 bg-white p-1.5 rounded shadow-sm border border-slate-100"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('total-exam-score').textContent = `ពិន្ទុសរុប៖ ${totalScore}`;
+        }
+
+        function toggleQuestionType() {
+            const type = document.getElementById('q-type').value;
+            const mcqDiv = document.getElementById('mcq-options');
+            if (type === 'mcq') mcqDiv.classList.remove('hidden');
+            else mcqDiv.classList.add('hidden');
+        }
+
+        function openQuestionModal() {
+            document.getElementById('q-text').value = '';
+            document.getElementById('q-opt-a').value = '';
+            document.getElementById('q-opt-b').value = '';
+            document.getElementById('q-opt-c').value = '';
+            document.getElementById('q-opt-d').value = '';
+            document.getElementById('q-score').value = '1';
+            document.getElementById('question-modal').classList.remove('hidden');
+        }
+
+        function closeQuestionModal() {
+            document.getElementById('question-modal').classList.add('hidden');
+        }
+
+        function saveQuestion() {
+            const key = getExamKey();
+            const type = document.getElementById('q-type').value;
+            const text = document.getElementById('q-text').value.trim();
+            const score = document.getElementById('q-score').value;
+
+            if (!text) return alert("សូមបញ្ចូលខ្លឹមសារសំណួរ!");
+
+            let options = [];
+            if (type === 'mcq') {
+                options = [
+                    document.getElementById('q-opt-a').value,
+                    document.getElementById('q-opt-b').value,
+                    document.getElementById('q-opt-c').value,
+                    document.getElementById('q-opt-d').value
+                ];
+            }
+
+            if (!classroomData.questionBank[key]) classroomData.questionBank[key] = [];
+            
+            classroomData.questionBank[key].push({
+                id: 'Q' + Date.now(),
+                type: type,
+                text: text,
+                options: options,
+                score: score
+            });
+
+            saveToLocalStorage();
+            closeQuestionModal();
+            loadExamQuestions();
+        }
+
+        function deleteQuestion(qId) {
+            const key = getExamKey();
+            if(confirm("លុបសំណួរនេះ?")) {
+                classroomData.questionBank[key] = classroomData.questionBank[key].filter(q => q.id !== qId);
+                saveToLocalStorage();
+                loadExamQuestions();
+            }
+        }
+
+        function printExamPaper() {
+            const key = getExamKey();
+            const type = document.getElementById('builder-type').value;
+            const period = document.getElementById('builder-period').options[document.getElementById('builder-period').selectedIndex].text;
+            const subject = document.getElementById('builder-subject').value;
+            const questions = classroomData.questionBank[key] || [];
+
+            if (questions.length === 0) return alert("មិនទាន់មានសំណួរសម្រាប់ព្រីនទេ!");
+
+            document.getElementById('print-exam-school').textContent = "សាលាសហគមន៍ច្បារច្រុះ";
+            document.getElementById('print-exam-grade').textContent = classroomData.classGrade;
+            document.getElementById('print-exam-title').textContent = type === 'monthly' ? `វិញ្ញាសាប្រឡងប្រចាំខែ ${period}` : `វិញ្ញាសាប្រឡង ${period}`;
+            document.getElementById('print-exam-subject').textContent = subject;
+
+            const qContainer = document.getElementById('print-exam-questions');
+            qContainer.innerHTML = '';
+
+            questions.forEach((q, i) => {
+                let optionsHtml = '';
+                if (q.type === 'mcq') {
+                    optionsHtml = `
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-2 ml-6">
+                            <div>ក. ${q.options[0]}</div>
+                            <div>ខ. ${q.options[1]}</div>
+                            <div>គ. ${q.options[2]}</div>
+                            <div>ឃ. ${q.options[3]}</div>
+                        </div>
+                    `;
+                } else {
+                    optionsHtml = `<div class="mt-4 mb-8 border-b border-dotted border-slate-400 w-full"></div><div class="mt-4 mb-8 border-b border-dotted border-slate-400 w-full"></div>`;
+                }
+
+                qContainer.innerHTML += `
+                    <div class="mb-6 break-inside-avoid">
+                        <div class="flex font-bold">
+                            <span class="mr-2">${i + 1}.</span>
+                            <span>${q.text} <span class="font-normal text-xs ml-2">(${q.score} ពិន្ទុ)</span></span>
+                        </div>
+                        ${optionsHtml}
+                    </div>
+                `;
+            });
+
+            document.querySelector('header').classList.add('hidden');
+            document.querySelector('main').classList.add('hidden');
+            document.getElementById('print-exam-section').classList.remove('hidden');
+        }
+
+        function closeExamPrintView() {
+            document.querySelector('header').classList.remove('hidden');
+            document.querySelector('main').classList.remove('hidden');
+            document.getElementById('print-exam-section').classList.add('hidden');
+        }
+
+        // --- REPORTS & RESULTS ---
+        function calculateFinalResults() {
+            const s1Months = ["វិច្ឆិកា", "ធ្នូ", "មករា", "កុម្ភៈ", "មីនា"];
+            const s2Months = ["មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា"];
+            const allMonths = [...s1Months, ...s2Months];
+
+            classroomData.students.forEach(s => {
+                // Monthly is just the monthly grade
+                allMonths.forEach(m => {
+                    if(!classroomData.results.monthly[m]) classroomData.results.monthly[m] = {};
+                    const g = classroomData.monthlyGrades[m]?.[s.id] || {};
+                    const avg = ((parseFloat(g.khmer)||0) + (parseFloat(g.math)||0) + (parseFloat(g.science)||0) + (parseFloat(g.social)||0)) / 4;
+                    classroomData.results.monthly[m][s.id] = { finalAvg: avg };
+                });
+
+                // Calc Sem 1: (Avg of S1 Months + Sem 1 Exam) / 2
+                let s1MonthlyAvg = getSemesterMonthlyAverage(s.id, s1Months);
+                let s1Exam = getExamAverage(s.id, 'sem1');
+                let s1Final = (s1MonthlyAvg + s1Exam) / 2;
+                classroomData.results.sem1[s.id] = { monthlyAvg: s1MonthlyAvg, examAvg: s1Exam, finalAvg: s1Final };
+
+                // Calc Sem 2: (Avg of S2 Months + Sem 2 Exam) / 2
+                let s2MonthlyAvg = getSemesterMonthlyAverage(s.id, s2Months);
+                let s2Exam = getExamAverage(s.id, 'sem2');
+                let s2Final = (s2MonthlyAvg + s2Exam) / 2;
+                classroomData.results.sem2[s.id] = { monthlyAvg: s2MonthlyAvg, examAvg: s2Exam, finalAvg: s2Final };
+
+                // Calc Annual: (Sem 1 + Sem 2) / 2
+                classroomData.results.annual[s.id] = { 
+                    sem1Avg: s1Final,
+                    sem2Avg: s2Final,
+                    finalAvg: (s1Final + s2Final) / 2 
+                };
+            });
+
+            // Rank Everything
+            allMonths.forEach(m => rankResults('monthly', m));
+            rankResults('sem1');
+            rankResults('sem2');
+            rankResults('annual');
+
+            saveToLocalStorage();
+            loadReports();
+            alert("គណនាលទ្ធផលបូកសរុបរួចរាល់!");
+        }
+
+        function getSemesterMonthlyAverage(studentId, months) {
+            let total = 0, count = 0;
+            months.forEach(m => {
+                const res = classroomData.results.monthly[m]?.[studentId];
+                if (res && res.finalAvg > 0) {
+                    total += res.finalAvg;
+                    count++;
+                }
+            });
+            return count > 0 ? total / count : 0;
+        }
+
+        function getExamAverage(studentId, sem) {
+            const g = classroomData.semesterGrades[sem]?.[studentId];
+            if (!g) return 0;
+            const sum = (parseFloat(g.khmer)||0) + (parseFloat(g.math)||0) + (parseFloat(g.science)||0) + (parseFloat(g.social)||0);
+            return sum / 4;
+        }
+
+        function rankResults(period, month = null) {
+            let list = [];
+            if (period === 'monthly') {
+                list = classroomData.students.map(s => ({ id: s.id, avg: classroomData.results.monthly[month][s.id].finalAvg }));
+            } else {
+                list = classroomData.students.map(s => ({ id: s.id, avg: classroomData.results[period][s.id].finalAvg }));
+            }
+            
+            list.sort((a,b) => b.avg - a.avg);
+            
+            let rank = 1;
+            list.forEach((item, i) => {
+                if (i > 0 && item.avg < list[i-1].avg) rank = i + 1;
+                if (period === 'monthly') {
+                    classroomData.results.monthly[month][item.id].rank = rank;
+                } else {
+                    classroomData.results[period][item.id].rank = rank;
+                }
+            });
+        }
+
+        function loadReports() {
+            const periodVal = document.getElementById('report-period').value;
+            const thead = document.getElementById('reports-table-head');
+            const tbody = document.getElementById('reports-table-body');
+            const titleEl = document.getElementById('report-stat-title');
+            tbody.innerHTML = '';
+
+            let passed = 0, failed = 0;
+            let dist = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+
+            if (periodVal.startsWith('month_')) {
+                const month = periodVal.split('_')[1];
+                titleEl.textContent = `ស្ថិតិសិស្សជាប់/ធ្លាក់ (ខែ ${month})`;
+                thead.innerHTML = `
+                    <tr>
+                        <th class="px-3 py-3 text-center w-12">ល.រ</th>
+                        <th class="px-3 py-3">ឈ្មោះសិស្ស</th>
+                        <th class="px-3 py-3 text-center">ភេទ</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">មធ្យមភាគខែ</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">ចំណាត់ថ្នាក់</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">និទ្ទេស</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">ព្រីន</th>
+                    </tr>
+                `;
+
+                classroomData.students.forEach((s, i) => {
+                    const res = classroomData.results.monthly[month]?.[s.id] || { finalAvg: 0, rank: '-' };
+                    const letter = getGradeLetter(res.finalAvg);
+                    
+                    if (res.finalAvg >= 5) passed++; else failed++;
+                    if (res.finalAvg > 0) dist[letter]++;
+
+                    tbody.innerHTML += `
+                        <tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="px-3 py-3 text-center">${i + 1}</td>
+                            <td class="px-3 py-3 font-semibold">${s.nameKh}</td>
+                            <td class="px-3 py-3 text-center">${s.gender}</td>
+                            <td class="px-3 py-3 text-center font-bold text-emerald-800">${res.finalAvg.toFixed(2)}</td>
+                            <td class="px-3 py-3 text-center font-bold">${res.rank}</td>
+                            <td class="px-3 py-3 text-center font-bold">${letter}</td>
+                            <td class="px-3 py-3 text-center"><button onclick="printMonthlyReport('${month}', '${s.id}')" class="text-emerald-600"><i class="fa-solid fa-print"></i></button></td>
+                        </tr>
+                    `;
+                });
+            } else if (periodVal === 'annual') {
+                titleEl.textContent = `ស្ថិតិសិស្សជាប់/ធ្លាក់ (ប្រចាំឆ្នាំ)`;
+                thead.innerHTML = `
+                    <tr>
+                        <th class="px-3 py-3 text-center w-12">ល.រ</th>
+                        <th class="px-3 py-3">ឈ្មោះសិស្ស</th>
+                        <th class="px-3 py-3 text-center">ភេទ</th>
+                        <th class="px-3 py-3 text-center bg-slate-50">មធ្យមភាគឆមាស១</th>
+                        <th class="px-3 py-3 text-center bg-slate-50">មធ្យមភាគឆមាស២</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">មធ្យមភាគប្រចាំឆ្នាំ</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">ចំណាត់ថ្នាក់</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">និទ្ទេស</th>
+                    </tr>
+                `;
+
+                classroomData.students.forEach((s, i) => {
+                    const res = classroomData.results.annual[s.id] || { sem1Avg: 0, sem2Avg: 0, finalAvg: 0, rank: '-' };
+                    const letter = getGradeLetter(res.finalAvg);
+
+                    if (res.finalAvg >= 5) passed++; else failed++;
+                    if (res.finalAvg > 0) dist[letter]++;
+
+                    tbody.innerHTML += `
+                        <tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="px-3 py-3 text-center">${i + 1}</td>
+                            <td class="px-3 py-3 font-semibold">${s.nameKh}</td>
+                            <td class="px-3 py-3 text-center">${s.gender}</td>
+                            <td class="px-3 py-3 text-center">${(res.sem1Avg || 0).toFixed(2)}</td>
+                            <td class="px-3 py-3 text-center">${(res.sem2Avg || 0).toFixed(2)}</td>
+                            <td class="px-3 py-3 text-center font-bold text-emerald-800">${res.finalAvg.toFixed(2)}</td>
+                            <td class="px-3 py-3 text-center font-bold">${res.rank}</td>
+                            <td class="px-3 py-3 text-center font-bold">${letter}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                const semName = periodVal === 'sem1' ? 'ឆមាសទី១' : 'ឆមាសទី២';
+                titleEl.textContent = `ស្ថិតិសិស្សជាប់/ធ្លាក់ (${semName})`;
+                thead.innerHTML = `
+                    <tr>
+                        <th class="px-3 py-3 text-center w-12">ល.រ</th>
+                        <th class="px-3 py-3">ឈ្មោះសិស្ស</th>
+                        <th class="px-3 py-3 text-center">ភេទ</th>
+                        <th class="px-3 py-3 text-center bg-slate-50">មធ្យមភាគខែសរុប</th>
+                        <th class="px-3 py-3 text-center bg-slate-50">ពិន្ទុប្រឡងឆមាស</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">មធ្យមភាគសរុប</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">ចំណាត់ថ្នាក់</th>
+                        <th class="px-3 py-3 text-center font-bold bg-slate-200">និទ្ទេស</th>
+                    </tr>
+                `;
+
+                classroomData.students.forEach((s, i) => {
+                    const res = classroomData.results[periodVal]?.[s.id] || { monthlyAvg: 0, examAvg: 0, finalAvg: 0, rank: '-' };
+                    const letter = getGradeLetter(res.finalAvg);
+
+                    if (res.finalAvg >= 5) passed++; else failed++;
+                    if (res.finalAvg > 0) dist[letter]++;
+
+                    tbody.innerHTML += `
+                        <tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="px-3 py-3 text-center">${i + 1}</td>
+                            <td class="px-3 py-3 font-semibold">${s.nameKh}</td>
+                            <td class="px-3 py-3 text-center">${s.gender}</td>
+                            <td class="px-3 py-3 text-center">${res.monthlyAvg.toFixed(2)}</td>
+                            <td class="px-3 py-3 text-center">${res.examAvg.toFixed(2)}</td>
+                            <td class="px-3 py-3 text-center font-bold text-emerald-800">${res.finalAvg.toFixed(2)}</td>
+                            <td class="px-3 py-3 text-center font-bold">${res.rank}</td>
+                            <td class="px-3 py-3 text-center font-bold">${letter}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // Update Stats DOM
+            const total = passed + failed;
+            document.getElementById('report-passed').textContent = passed;
+            document.getElementById('report-failed').textContent = failed;
+            document.getElementById('report-rate').textContent = total > 0 ? `${Math.round((passed / total) * 100)}%` : '0%';
+
+            document.getElementById('dist-a').textContent = dist.A;
+            document.getElementById('dist-b').textContent = dist.B;
+            document.getElementById('dist-c').textContent = dist.C;
+            document.getElementById('dist-d').textContent = dist.D;
+            document.getElementById('dist-f').textContent = dist.F;
+        }
+
+        function getGradeLetter(avg) {
+            if (avg >= 9) return "A"; if (avg >= 8) return "B";
+            if (avg >= 6.5) return "C"; if (avg >= 5) return "D"; return "F";
+        }
+
+        // --- CLASS COMMITTEE SETUP ---
+        function loadCommitteeSetup() {
+            document.getElementById('setup-teacher-name').value = classroomData.teacherName || "";
+            document.getElementById('setup-school-year').value = classroomData.schoolYear || "";
+            document.getElementById('setup-class-grade').value = classroomData.classGrade || "";
+
+            const monitorSelect = document.getElementById('setup-monitor');
+            const viceMonitorSelect = document.getElementById('setup-vice-monitor');
+
+            monitorSelect.innerHTML = '<option value="">-- ជ្រើសរើសប្រធានថ្នាក់ --</option>';
+            viceMonitorSelect.innerHTML = '<option value="">-- ជ្រើសរើសអនុប្រធានថ្នាក់ --</option>';
+
+            classroomData.students.forEach(s => {
+                monitorSelect.innerHTML += `<option value="${s.id}">${s.nameKh}</option>`;
+                viceMonitorSelect.innerHTML += `<option value="${s.id}">${s.nameKh}</option>`;
+            });
+
+            monitorSelect.value = classroomData.monitor || "";
+            viceMonitorSelect.value = classroomData.viceMonitor || "";
+        }
+
+        function saveClassSetup() {
+            classroomData.teacherName = document.getElementById('setup-teacher-name').value.trim();
+            classroomData.schoolYear = document.getElementById('setup-school-year').value.trim();
+            classroomData.classGrade = document.getElementById('setup-class-grade').value.trim();
+            classroomData.monitor = document.getElementById('setup-monitor').value;
+            classroomData.viceMonitor = document.getElementById('setup-vice-monitor').value;
+
+            saveToLocalStorage();
+            setActiveClassPointer();
+            renderClassSwitcher();
+            alert("បានរក្សាទុកការកំណត់ថ្នាក់រៀនដោយជោគជ័យ!");
+        }
+
+        // --- PRINTING ---
+        function printMonthlyReport(month, studentId) {
+            const s = classroomData.students.find(x => x.id === studentId);
+            const g = classroomData.monthlyGrades[month]?.[studentId] || {};
+            const res = classroomData.results.monthly[month]?.[studentId] || {};
+
+            document.getElementById('print-month-title').textContent = `ព្រឹត្តិបត្រពិន្ទុប្រចាំខែ ${month}`;
+            document.getElementById('print-class-grade-report').textContent = classroomData.classGrade;
+            document.getElementById('print-teacher-name').textContent = classroomData.teacherName;
+            document.getElementById('print-footer-teacher').textContent = classroomData.teacherName;
+            
+            document.getElementById('print-student-khmer').textContent = s.nameKh;
+            document.getElementById('print-student-gender').textContent = s.gender;
+            document.getElementById('print-student-rank').textContent = res.rank || '-';
+
+            document.getElementById('print-score-khmer').textContent = g.khmer || '-';
+            document.getElementById('print-score-math').textContent = g.math || '-';
+            document.getElementById('print-score-science').textContent = g.science || '-';
+            document.getElementById('print-score-social').textContent = g.social || '-';
+
+            const total = (parseFloat(g.khmer)||0) + (parseFloat(g.math)||0) + (parseFloat(g.science)||0) + (parseFloat(g.social)||0);
+            document.getElementById('print-total-score').textContent = total.toFixed(1);
+            document.getElementById('print-average-score').textContent = (total / 4).toFixed(1);
+            document.getElementById('print-grade-letter').textContent = getGradeLetter(total / 4);
+
+            document.querySelector('header').classList.add('hidden');
+            document.querySelector('main').classList.add('hidden');
+            document.getElementById('print-section').classList.remove('hidden');
+        }
+
+        function printClassReport() {
+            const periodVal = document.getElementById('report-period').value;
+            const periodName = document.getElementById('report-period').options[document.getElementById('report-period').selectedIndex].text;
+            
+            document.getElementById('print-class-title').textContent = `របាយការណ៍បូកសរុបលទ្ធផលសិក្សា (${periodName})`;
+            document.getElementById('print-class-meta').textContent = `ថ្នាក់៖ ${classroomData.classGrade} | គ្រូ៖ ${classroomData.teacherName}`;
+            document.getElementById('print-class-teacher-footer').textContent = classroomData.teacherName;
+
+            const thead = document.getElementById('print-class-table-head');
+            const tbody = document.getElementById('print-class-table-body');
+            tbody.innerHTML = '';
+
+            if (periodVal.startsWith('month_')) {
+                const month = periodVal.split('_')[1];
+                thead.innerHTML = `
+                    <tr class="bg-slate-100 text-slate-800 font-bold">
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ល.រ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-left">ឈ្មោះសិស្ស</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ភេទ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">មធ្យមភាគខែ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ចំណាត់ថ្នាក់</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">និទ្ទេស</th>
+                    </tr>
+                `;
+                classroomData.students.forEach((s, i) => {
+                    const res = classroomData.results.monthly[month]?.[s.id] || { finalAvg: 0, rank: '-' };
+                    tbody.innerHTML += `
+                        <tr class="border border-slate-300">
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${i + 1}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 font-semibold">${s.nameKh}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${s.gender}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${res.finalAvg.toFixed(2)}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${res.rank}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${getGradeLetter(res.finalAvg)}</td>
+                        </tr>
+                    `;
+                });
+            } else if (periodVal === 'annual') {
+                thead.innerHTML = `
+                    <tr class="bg-slate-100 text-slate-800 font-bold">
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ល.រ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-left">ឈ្មោះសិស្ស</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ភេទ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">មធ្យមភាគឆមាស១</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">មធ្យមភាគឆមាស២</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">មធ្យមភាគប្រចាំឆ្នាំ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ចំណាត់ថ្នាក់</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">និទ្ទេស</th>
+                    </tr>
+                `;
+                classroomData.students.forEach((s, i) => {
+                    const res = classroomData.results.annual[s.id] || { sem1Avg: 0, sem2Avg: 0, finalAvg: 0, rank: '-' };
+                    tbody.innerHTML += `
+                        <tr class="border border-slate-300">
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${i + 1}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 font-semibold">${s.nameKh}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${s.gender}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${(res.sem1Avg || 0).toFixed(2)}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${(res.sem2Avg || 0).toFixed(2)}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${res.finalAvg.toFixed(2)}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${res.rank}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${getGradeLetter(res.finalAvg)}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                thead.innerHTML = `
+                    <tr class="bg-slate-100 text-slate-800 font-bold">
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ល.រ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-left">ឈ្មោះសិស្ស</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ភេទ</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">មធ្យមភាគខែសរុប</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ពិន្ទុប្រឡងឆមាស</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">មធ្យមភាគសរុប</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">ចំណាត់ថ្នាក់</th>
+                        <th class="border border-slate-300 px-2 py-1.5 text-center">និទ្ទេស</th>
+                    </tr>
+                `;
+                classroomData.students.forEach((s, i) => {
+                    const res = classroomData.results[periodVal]?.[s.id] || { monthlyAvg: 0, examAvg: 0, finalAvg: 0, rank: '-' };
+                    tbody.innerHTML += `
+                        <tr class="border border-slate-300">
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${i + 1}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 font-semibold">${s.nameKh}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${s.gender}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${res.monthlyAvg.toFixed(2)}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center">${res.examAvg.toFixed(2)}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${res.finalAvg.toFixed(2)}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${res.rank}</td>
+                            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${getGradeLetter(res.finalAvg)}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.querySelector('header').classList.add('hidden');
+            document.querySelector('main').classList.add('hidden');
+            document.getElementById('print-class-section').classList.remove('hidden');
+        }
+
+        function closePrintView() {
+            document.querySelector('header').classList.remove('hidden');
+            document.querySelector('main').classList.remove('hidden');
+            document.getElementById('print-section').classList.add('hidden');
+        }
+        function closeClassPrintView() {
+            document.querySelector('header').classList.remove('hidden');
+            document.querySelector('main').classList.remove('hidden');
+            document.getElementById('print-class-section').classList.add('hidden');
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
